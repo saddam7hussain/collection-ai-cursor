@@ -76,9 +76,11 @@ class CreditMateIntegrationService:
             )
             
             existing_loan_book_id = response.get("loan_book_id")
-            if existing_loan_book_id:
-                logger.info(f"Found existing loan book ID {existing_loan_book_id} for {application_id}")
-                return existing_loan_book_id
+            if existing_loan_book_id is not None:
+                # Ensure loan book ID is always returned as string to prevent type issues
+                loan_book_id_str = str(existing_loan_book_id)
+                logger.info(f"Found existing loan book ID {loan_book_id_str} for {application_id}")
+                return loan_book_id_str
             
             # If no existing loan book, create/assign one based on lender type
             loan_book_id = self._create_or_assign_loan_book(lender_type, sub_lender)
@@ -285,10 +287,14 @@ class CreditMateIntegrationService:
                         endpoint=f"/applications/{app_id}/loan-book"
                     )
                     
-                    if not loan_book_check.get("loan_book_id"):
+                    loan_book_id = loan_book_check.get("loan_book_id")
+                    if loan_book_id is None:
                         allocation_results["failed"].append(app_id)
                         allocation_results["errors"].append(f"Application {app_id}: Loan Book Id is required")
                         continue
+                    
+                    # Ensure loan book ID is string for consistent processing
+                    loan_book_id = str(loan_book_id)
                     
                     # Process allocation
                     allocation_data = {

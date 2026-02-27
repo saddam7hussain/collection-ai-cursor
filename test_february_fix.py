@@ -107,6 +107,30 @@ def test_loan_book_assignment():
             results["applications"][app_id] = None
             print(f"   ✗ {app_id}: No loan book assigned")
     
+    # Test numeric loan book ID handling (for loanBookId: 1766305 type scenarios)
+    print("\nTesting numeric loan book ID handling...")
+    
+    # Mock a numeric loan book ID response
+    original_make_request = cm_service._make_cm_request
+    
+    def mock_numeric_response(endpoint, method="GET", data=None):
+        if endpoint.endswith("/loan-book") and "NUMERIC_TEST" in endpoint:
+            return {"loan_book_id": 1766305}  # Return as integer
+        return original_make_request(endpoint, method, data)
+    
+    cm_service._make_cm_request = mock_numeric_response
+    
+    try:
+        numeric_result = cm_service.get_loan_book_id("NUMERIC_TEST_APP", "PERSONAL_LOAN")
+        if isinstance(numeric_result, str) and numeric_result == "1766305":
+            results["numeric_id_fix_verified"] = True
+            print(f"   ✓ Numeric ID fix verified: {numeric_result} (type: {type(numeric_result)})")
+        else:
+            results["numeric_id_fix_verified"] = False
+            print(f"   ✗ Numeric ID fix failed: {numeric_result} (type: {type(numeric_result)})")
+    finally:
+        cm_service._make_cm_request = original_make_request
+    
     results["issue_resolved"] = results["assignment_failures"] == 0
     
     return results
