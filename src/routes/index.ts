@@ -20,7 +20,7 @@ export function createApiRoutes(
   const router = Router();
 
   // API Information endpoint
-  router.get('/', asyncErrorHandler(async (req, res) => {
+  router.get('/', asyncErrorHandler(async (req: any, res: any) => {
     res.json({
       service: 'Campaign Engine V2',
       version: config.CAMPAIGN_ENGINE_VERSION,
@@ -107,7 +107,7 @@ export function createLegacyRoutes(
   const router = Router();
 
   // Legacy campaign search with flexible parameter handling
-  router.get('/campaign-search', asyncErrorHandler(async (req, res) => {
+  router.get('/campaign-search', asyncErrorHandler(async (req: any, res: any) => {
     // Map legacy parameter names to new format
     const mappedQuery = {
       campaign_id: req.query.campaignId || req.query.id || req.query.campaign_id,
@@ -125,11 +125,12 @@ export function createLegacyRoutes(
 
     // Set the mapped query and call the regular search
     req.query = cleanedQuery;
+    (req as any).validatedQuery = cleanedQuery;
     return campaignController.searchCampaigns(req as any, res);
   }));
 
   // Legacy stuck campaign fix endpoint (for specific campaign ID 77748 mentioned in issue)
-  router.post('/campaigns/77748/fix', asyncErrorHandler(async (req, res) => {
+  router.post('/campaigns/77748/fix', asyncErrorHandler(async (req: any, res: any) => {
     // This handles the specific campaign fix mentioned in the issue
     const campaignId = '77748';
     

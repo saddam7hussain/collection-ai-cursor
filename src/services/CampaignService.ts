@@ -100,7 +100,7 @@ export class CampaignService {
         scheduled_at: request.scheduled_at ? new Date(request.scheduled_at) : undefined,
         expires_at: request.expires_at ? new Date(request.expires_at) : undefined,
         metrics: {
-          total_targeted: request.target_audience.total_count,
+          total_targeted: request.target_audience!.total_count,
           total_sent: 0,
           total_delivered: 0,
           total_failed: 0,
@@ -117,7 +117,7 @@ export class CampaignService {
       campaignLogger.info('Campaign created successfully', {
         campaign_id: campaignId,
         campaign_name: campaign.name,
-        target_count: campaign.target_audience.total_count
+        target_count: campaign.target_audience!.total_count
       });
 
       return campaign;
@@ -446,7 +446,7 @@ export class CampaignService {
     
     if (!campaign.metrics) {
       return {
-        total_targeted: campaign.target_audience.total_count,
+        total_targeted: campaign.target_audience!.total_count,
         total_sent: 0,
         total_delivered: 0,
         total_failed: 0,

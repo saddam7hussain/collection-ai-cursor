@@ -222,7 +222,7 @@ export class CampaignMonitoringService {
    */
   async fixStuckCampaign(
     campaignId: UUID, 
-    action?: 'RETRY' | 'TIMEOUT' | 'CANCEL',
+    action?: 'RETRY' | 'TIMEOUT' | 'CANCEL' | 'MANUAL_REVIEW',
     traceId?: UUID
   ): Promise<{ success: boolean; action_taken: string; message: string }> {
     const fixLogger = this.serviceLogger.child({ 

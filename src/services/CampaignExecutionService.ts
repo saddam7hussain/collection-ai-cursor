@@ -60,7 +60,7 @@ export class CampaignExecutionService {
     executionLogger.info('Starting campaign execution', {
       campaign_id: campaign.campaign_id,
       campaign_name: campaign.name,
-      target_count: campaign.target_audience.total_count,
+      target_count: campaign.target_audience!.total_count,
       service: campaign.service
     });
 
@@ -78,14 +78,14 @@ export class CampaignExecutionService {
         status: ExecutionStatus.QUEUED,
         started_at: now,
         progress: {
-          total_items: campaign.target_audience.total_count,
+          total_items: campaign.target_audience!.total_count,
           processed_items: 0,
           successful_items: 0,
           failed_items: 0,
           progress_percentage: 0,
           current_batch: 0,
           total_batches: this.calculateTotalBatches(
-            campaign.target_audience.total_count,
+            campaign.target_audience!.total_count,
             campaign.configuration.delivery_settings?.batch_size || config.CAMPAIGN_BATCH_SIZE
           )
         }
@@ -443,10 +443,10 @@ export class CampaignExecutionService {
       );
     }
 
-    if (campaign.target_audience.total_count === 0) {
+    if (campaign.target_audience!.total_count === 0) {
       throw new ValidationError(
         'Cannot execute campaign with empty target audience',
-        { target_count: campaign.target_audience.total_count },
+        { target_count: campaign.target_audience!.total_count },
         traceId
       );
     }
@@ -481,7 +481,7 @@ export class CampaignExecutionService {
   private generateTargetItems(campaign: Campaign): any[] {
     const items = [];
     
-    for (let i = 0; i < campaign.target_audience.total_count; i++) {
+    for (let i = 0; i < campaign.target_audience!.total_count; i++) {
       items.push({
         id: `item_${i + 1}`,
         campaign_id: campaign.campaign_id,

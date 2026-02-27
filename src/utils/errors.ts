@@ -2,6 +2,9 @@ import { Response } from 'express';
 import { ApiError, ErrorCode, UUID } from '@/types';
 import { logger } from './logger';
 
+// Re-export ErrorCode for convenience
+export { ErrorCode };
+
 // Base error class for Campaign Engine V2
 export class CampaignEngineError extends Error {
   public readonly code: ErrorCode;

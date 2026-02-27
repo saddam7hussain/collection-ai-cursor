@@ -265,15 +265,16 @@ export function methodNotAllowed(allowedMethods: string[] = ['GET', 'POST', 'PUT
  * Skip heavy middleware for health check endpoints
  */
 export function healthCheckBypass() {
-  return (req: ValidatedRequest, res: Response, next: NextFunction) => {
+  return (req: ValidatedRequest, res: Response, next: NextFunction): void => {
     if (req.url === '/health' || req.url === '/api/v2/health') {
       // Simple health check response
-      return res.json({
+      res.json({
         status: 'healthy',
         service: 'campaign-engine-v2',
         timestamp: new Date().toISOString(),
         uptime: process.uptime()
       });
+      return;
     }
 
     next();

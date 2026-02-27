@@ -343,7 +343,7 @@ export class CampaignController {
       const activeExecution = executions.find(e => e.campaign_id === campaignId);
 
       if (!activeExecution) {
-        return res.status(400).json({
+        res.status(400).json({
           success: false,
           error: {
             code: 'NO_ACTIVE_EXECUTION',
@@ -351,6 +351,7 @@ export class CampaignController {
           },
           timestamp: getCurrentTimestamp()
         });
+        return;
       }
 
       await this.executionService.pauseExecution(activeExecution.execution_id, req.trace_id);
@@ -398,7 +399,7 @@ export class CampaignController {
       );
 
       if (!pausedExecution) {
-        return res.status(400).json({
+        res.status(400).json({
           success: false,
           error: {
             code: 'NO_PAUSED_EXECUTION',
@@ -406,6 +407,7 @@ export class CampaignController {
           },
           timestamp: getCurrentTimestamp()
         });
+        return;
       }
 
       await this.executionService.resumeExecution(
@@ -457,7 +459,7 @@ export class CampaignController {
       );
 
       if (!activeExecution) {
-        return res.status(400).json({
+        res.status(400).json({
           success: false,
           error: {
             code: 'NO_ACTIVE_EXECUTION',
@@ -465,6 +467,7 @@ export class CampaignController {
           },
           timestamp: getCurrentTimestamp()
         });
+        return;
       }
 
       await this.executionService.cancelExecution(activeExecution.execution_id, req.trace_id);
@@ -538,7 +541,7 @@ export class CampaignController {
   async getStuckCampaigns(req: ValidatedRequest, res: Response): Promise<void> {
     const requestLogger = createRequestLogger(req.trace_id!, req.user_id);
     
-    const timeoutMinutes = parseInt(req.query.timeout_minutes as string) || 30;
+      const timeoutMinutes = parseInt((req.query as any)['timeout_minutes'] as string) || 30;
     
     requestLogger.info('Get stuck campaigns request received', {
       timeout_minutes: timeoutMinutes

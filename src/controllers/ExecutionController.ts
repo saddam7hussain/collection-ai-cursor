@@ -17,7 +17,7 @@ export class ExecutionController {
    * Get execution status and progress
    */
   async getExecution(req: ValidatedRequest, res: Response): Promise<void> {
-    const executionId = req.params.executionId as UUID;
+    const executionId = req.params['executionId'] as UUID;
     const requestLogger = createRequestLogger(req.trace_id!, req.user_id);
     
     requestLogger.info('Get execution request received', {
@@ -56,7 +56,7 @@ export class ExecutionController {
    * Pause a running execution
    */
   async pauseExecution(req: ValidatedRequest, res: Response): Promise<void> {
-    const executionId = req.params.executionId as UUID;
+    const executionId = req.params['executionId'] as UUID;
     const requestLogger = createRequestLogger(req.trace_id!, req.user_id);
     
     requestLogger.info('Pause execution request received', {
@@ -93,7 +93,7 @@ export class ExecutionController {
    * Cancel an execution
    */
   async cancelExecution(req: ValidatedRequest, res: Response): Promise<void> {
-    const executionId = req.params.executionId as UUID;
+    const executionId = req.params['executionId'] as UUID;
     const requestLogger = createRequestLogger(req.trace_id!, req.user_id);
     
     requestLogger.info('Cancel execution request received', {
@@ -132,8 +132,8 @@ export class ExecutionController {
   async getAllExecutions(req: ValidatedRequest, res: Response): Promise<void> {
     const requestLogger = createRequestLogger(req.trace_id!, req.user_id);
     
-    const statusFilter = req.query.status as string;
-    const campaignIdFilter = req.query.campaign_id as string;
+    const statusFilter = (req.query as any)['status'] as string;
+    const campaignIdFilter = (req.query as any)['campaign_id'] as string;
     
     requestLogger.info('Get all executions request received', {
       status_filter: statusFilter,
@@ -258,7 +258,7 @@ export class ExecutionController {
    * Get detailed progress information for an execution
    */
   async getExecutionProgress(req: ValidatedRequest, res: Response): Promise<void> {
-    const executionId = req.params.executionId as UUID;
+    const executionId = req.params['executionId'] as UUID;
     const requestLogger = createRequestLogger(req.trace_id!, req.user_id);
     
     requestLogger.info('Get execution progress request received', {

@@ -130,7 +130,7 @@ export class MonitoringController {
    * Fix a specific stuck campaign
    */
   async fixStuckCampaign(req: ValidatedRequest, res: Response): Promise<void> {
-    const campaignId = req.params.campaignId as UUID;
+    const campaignId = req.params['campaignId'] as UUID;
     const action = req.body?.action as 'RETRY' | 'TIMEOUT' | 'CANCEL' | undefined;
     const requestLogger = createRequestLogger(req.trace_id!, req.user_id);
     
@@ -200,7 +200,8 @@ export class MonitoringController {
           timestamp: getCurrentTimestamp()
         };
 
-        return res.status(200).json(response);
+        res.status(200).json(response);
+        return;
       }
 
       const fixResults = await Promise.allSettled(

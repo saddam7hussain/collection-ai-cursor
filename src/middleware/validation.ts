@@ -14,9 +14,9 @@ import {
 import { 
   extractAndValidateSearchParams,
   validateCampaignCreate,
-  validateCampaignUpdate,
   validateCampaignId 
 } from '@/utils/validation';
+import { validateCampaignUpdate as utilValidateCampaignUpdate } from '@/utils/validation';
 import { generateTraceId } from '@/utils/helpers';
 import { logger } from '@/utils/logger';
 
@@ -109,7 +109,7 @@ export function validateCampaignSearchParams() {
       logger.debug('Campaign search parameters validated successfully', {
         trace_id: req.trace_id,
         validated_params: validatedParams,
-        param_count: Object.keys(validatedParams).length
+        param_count: Object.keys(validatedParams as object).length
       });
 
       next();
@@ -182,9 +182,9 @@ export function validateCampaignCreation() {
 
       logger.info('Campaign creation request validated successfully', {
         trace_id: req.trace_id,
-        campaign_name: validatedData.name,
-        campaign_type: validatedData.campaign_type,
-        service: validatedData.service
+        campaign_name: (validatedData as any).name,
+        campaign_type: (validatedData as any).campaign_type,
+        service: (validatedData as any).service
       });
 
       next();
@@ -214,13 +214,13 @@ export function validateCampaignUpdate() {
         );
       }
 
-      const validatedData = validateCampaignUpdate(req.body, req.trace_id);
+      const validatedData = utilValidateCampaignUpdate(req.body, req.trace_id);
       req.validatedBody = validatedData;
 
       logger.info('Campaign update request validated successfully', {
         trace_id: req.trace_id,
         campaign_id: req.params.campaignId,
-        update_fields: Object.keys(validatedData)
+        update_fields: Object.keys(validatedData as object)
       });
 
       next();
@@ -386,7 +386,7 @@ export function logRequest() {
     
     // Override res.end to capture response details
     const originalEnd = res.end;
-    res.end = function(chunk?: any, encoding?: any) {
+    res.end = function(chunk?: any, encoding?: any): any {
       const duration = Date.now() - startTime;
       
       logger.info('Request completed', {
@@ -399,7 +399,7 @@ export function logRequest() {
         user_agent: req.headers['user-agent']
       });
 
-      originalEnd.call(this, chunk, encoding);
+      return originalEnd.call(this, chunk, encoding);
     };
 
     next();
